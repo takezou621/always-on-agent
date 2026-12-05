@@ -24,6 +24,8 @@ class ClaudeLLM(BaseLLM):
         for m in messages:
             if m.get("role") == "tool":
                 api_messages.append({"role": "user", "content": [{"type": "tool_result", "tool_use_id": m.get("tool_call_id", "call-1"), "content": str(m.get("content", ""))}]})
+            elif m.get("role") == "assistant_tool_call":
+                api_messages.append({"role": "assistant", "content": [{"type": "tool_use", "id": c.get("id", "call-1"), "name": c.get("name", ""), "input": c.get("args", {})} for c in m.get("calls", [])]})
             else:
                 api_messages.append({"role": m.get("role", "user"), "content": str(m.get("content", ""))})
         resp = self._client.messages.create(
@@ -45,6 +47,10 @@ class ClaudeLLM(BaseLLM):
 def get_llm() -> BaseLLM:
     settings = get_settings()
     provider = settings.llm_provider
+    if provider in ("ollama", "openai"):
+        from .openai_compatible import OpenAICompatibleLLM
+
+        return OpenAICompatibleLLM()
     if provider == "mock":
         from .mock import MockLLM
 

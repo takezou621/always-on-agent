@@ -39,6 +39,25 @@ aoa serve        # terminal 1
 aoa worker       # terminal 2
 ```
 
+With a local LLM (Ollama / any OpenAI-compatible endpoint):
+
+```bash
+# Example: gpt-oss:120b on a LAN Ollama host (GMKtec EVO X2)
+export AOA_LLM_PROVIDER=ollama
+export AOA_OPENAI_BASE_URL=http://192.168.2.164:11434/v1
+export AOA_OPENAI_MODEL=gpt-oss:120b
+export AOA_LLM_TIMEOUT_SECONDS=600   # local 120B models need ~1 min to reload after idle
+aoa serve
+aoa worker
+```
+
+Verified 2026-12-05 against Ollama on EVO X2 (192.168.2.164:11434):
+full end-to-end runs (plain reply + `remember` tool call + memory
+persistence) passed with `glm-4.7-flash:latest`. A `gpt-oss:120b`
+request the same day timed out after 600s because that model was not
+loaded and the GPU was busy serving another workload — retest it when
+the EVO is idle (expect ~1 min model load on the first request).
+
 ## Production (PostgreSQL)
 
 ```bash

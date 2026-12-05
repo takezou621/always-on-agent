@@ -32,10 +32,15 @@ class Settings(BaseSettings):
     default_inbox: str = "default"
     permission_mode: Literal["allow_all", "deny_all", "manual"] = "allow_all"
     # LLM
-    llm_provider: Literal["auto", "claude", "mock"] = "auto"
+    llm_provider: Literal["auto", "claude", "mock", "ollama", "openai"] = "auto"
     anthropic_api_key: str | None = None
     anthropic_model: str = "claude-sonnet-4-5"
     llm_max_tokens: int = 2048
+    # OpenAI-compatible endpoint (Ollama / LM Studio / vLLM / OpenAI)
+    openai_base_url: str = "http://localhost:11434/v1"
+    openai_api_key: str = "ollama"
+    openai_model: str = "gpt-oss:120b"
+    llm_timeout_seconds: float = 600.0
     # Worker / scheduler
     worker_poll_seconds: float = 2.0
     scheduler_poll_seconds: float = 2.0

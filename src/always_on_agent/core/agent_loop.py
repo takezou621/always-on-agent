@@ -64,6 +64,7 @@ def run_event(db, event: Event, *, llm: BaseLLM | None = None, worker_id: str = 
             if not resp.tool_calls:
                 final_text = resp.text
                 break
+            messages.append({"role": "assistant_tool_call", "calls": [{"id": c.id, "name": c.name, "args": c.args} for c in resp.tool_calls]})
             for call in resp.tool_calls:
                 # Permission gate — may raise DeferredToolCall / PermissionDenied.
                 perm_mod.check(db, tool_name=call.name, tool_args=call.args, run_id=run.id)

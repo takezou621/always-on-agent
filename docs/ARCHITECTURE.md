@@ -66,5 +66,11 @@ the run does its work, persists state, and exits.
 ## LLM boundary
 
 `llm/base.py` defines `BaseLLM.complete(system, messages, tools)`.
-Providers: `ClaudeLLM` (Anthropic API) and `MockLLM` (deterministic, no key —
-used for demo/tests). Adding a provider = one new class, no Agent Loop changes.
+Providers: `ClaudeLLM` (Anthropic API), `OpenAICompatibleLLM`
+(`llm/openai_compatible.py` — Ollama / LM Studio / vLLM / OpenAI;
+select with `AOA_LLM_PROVIDER=ollama`, `AOA_OPENAI_BASE_URL`,
+`AOA_OPENAI_MODEL`) and `MockLLM` (deterministic, no key — used for
+demo/tests). Adding a provider = one new class, no Agent Loop changes.
+Tool-call history is normalised in the Agent Loop as
+`assistant_tool_call` messages and translated by each provider into its
+native shape (Anthropic tool_use blocks / OpenAI tool_calls).
