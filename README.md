@@ -53,10 +53,11 @@ aoa worker
 
 Verified 2026-12-05 against Ollama on EVO X2 (192.168.2.164:11434):
 full end-to-end runs (plain reply + `remember` tool call + memory
-persistence) passed with `glm-4.7-flash:latest`. A `gpt-oss:120b`
-request the same day timed out after 600s because that model was not
-loaded and the GPU was busy serving another workload — retest it when
-the EVO is idle (expect ~1 min model load on the first request).
+persistence) passed with both `gpt-oss:120b` (plain 67.8s, remember
+157.8s) and `glm-4.7-flash:latest` (plain 20.2s, remember 198.3s).
+Note: the first request to an unloaded model can time out while the
+GPU is busy serving another workload — expect ~1 min model load when
+the EVO is idle, and longer under contention.
 
 ## Production (PostgreSQL)
 
