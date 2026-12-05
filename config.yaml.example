@@ -1,0 +1,8 @@
+# Optional YAML config (env vars take priority). Copy to config.yaml.
+database_url: sqlite:///./aoa.db
+default_inbox: default
+permission_mode: allow_all
+llm_provider: auto
+anthropic_model: claude-sonnet-4-5
+worker_poll_seconds: 2.0
+scheduler_poll_seconds: 2.0

@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: aoa
+      POSTGRES_PASSWORD: aoa
+      POSTGRES_DB: aoa
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aoa"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    environment:
+      AOA_DATABASE_URL: postgresql+psycopg://aoa:aoa@db:5432/aoa
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AOA_PERMISSION_MODE: ${AOA_PERMISSION_MODE:-allow_all}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    build: .
+    command: ["python", "-m", "always_on_agent.cli", "worker"]
+    environment:
+      AOA_DATABASE_URL: postgresql+psycopg://aoa:aoa@db:5432/aoa
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AOA_PERMISSION_MODE: ${AOA_PERMISSION_MODE:-allow_all}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
